@@ -1,0 +1,6 @@
+{
+  "name": "NOTEBASE",
+  "description": "書く、整理する、つなげる。完全ローカル完結型・Material Design 3採用の高機能ビジュアルノートアプリ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
