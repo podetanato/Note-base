@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOTEBASE — 書く、整理する、つなげる。</title>
+    <meta
+      name="description"
+      content="書く、整理する、つなげる。完全ローカル完結型・Material Design 3採用の高機能ビジュアルノートアプリ。"
+    />
+    <meta property="og:title" content="NOTEBASE — 書く、整理する、つなげる。" />
+    <meta
+      property="og:description"
+      content="書く、整理する、つなげる。完全ローカル完結型・Material Design 3採用の高機能ビジュアルノートアプリ。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#5267B8" id="nb-pwa-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="NOTEBASE" />
+    <link rel="manifest" href="./manifest.json" id="nb-manifest-link" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" id="nb-apple-touch-icon" href="./icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ML__static-fonts: true;
+        --nb-l-bg: #F8F9FF;
+        --nb-l-surface: #FFFFFF;
+        --nb-l-surface-low: #F3F4FC;
+        --nb-l-primary: #5267B8;
+        --nb-l-on-primary: #FFFFFF;
+        --nb-l-primary-container: #DFE3FF;
+        --nb-l-on-primary-container: #14225C;
+        --nb-l-text: #1A1C24;
+        --nb-l-muted: #4E5468;
+        --nb-l-border: #E0E3EE;
+        --nb-l-error-bg: #FFDAD6;
+        --nb-l-error-text: #410002;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --nb-l-bg: #0F1219;
+          --nb-l-surface: #171A24;
+          --nb-l-surface-low: #1B1F2B;
+          --nb-l-primary: #8FA4F5;
+          --nb-l-on-primary: #14225C;
+          --nb-l-primary-container: #2E3D7A;
+          --nb-l-on-primary-container: #DFE3FF;
+          --nb-l-text: #E8EAF3;
+          --nb-l-muted: #A6ADC4;
+          --nb-l-border: #2E3447;
+          --nb-l-error-bg: #690005;
+          --nb-l-error-text: #FFDAD6;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+        background: var(--nb-l-bg);
+        color: var(--nb-l-text);
+      }
+      #nb-launcher-screen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .nb-l-card {
+        width: 100%;
+        max-width: 540px;
+        background: var(--nb-l-surface);
+        border: 1px solid var(--nb-l-border);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 12px 36px rgba(18, 25, 48, 0.08);
+      }
+      .nb-l-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .nb-l-header img {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+      }
+      .nb-l-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .nb-l-sub {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: var(--nb-l-muted);
+      }
+      .nb-l-desc {
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--nb-l-muted);
+        margin: 0 0 18px;
+      }
+      .nb-l-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--nb-l-muted);
+        margin-bottom: 6px;
+      }
+      .nb-l-input {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--nb-l-border);
+        background: var(--nb-l-surface-low);
+        color: var(--nb-l-text);
+        font-size: 13.5px;
+        outline: none;
+      }
+      .nb-l-input:focus {
+        border-color: var(--nb-l-primary);
+      }
+      .nb-l-hint {
+        margin: 6px 0 16px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--nb-l-muted);
+      }
+      .nb-l-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .nb-l-btn-primary {
+        flex: 1 1 200px;
+        padding: 11px 16px;
+        border-radius: 14px;
+        border: none;
+        background: var(--nb-l-primary);
+        color: var(--nb-l-on-primary);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nb-l-btn-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .nb-l-btn-tonal {
+        padding: 11px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--nb-l-border);
+        background: var(--nb-l-surface-low);
+        color: var(--nb-l-text);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nb-l-error {
+        margin-top: 14px;
+        padding: 10px 13px;
+        border-radius: 12px;
+        background: var(--nb-l-error-bg);
+        color: var(--nb-l-error-text);
+        font-size: 12.5px;
+        line-height: 1.5;
+      }
+      .nb-l-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--nb-l-muted);
+        padding: 8px 0;
+      }
+      .nb-l-spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2.5px solid var(--nb-l-border);
+        border-top-color: var(--nb-l-primary);
+        animation: nb-spin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+      @keyframes nb-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Runtime PWA Controls injected cleanly into mounted NOTEBASE UI */
+      .nb-pwa-offline-pill {
+        position: fixed;
+        bottom: 72px;
+        right: 12px;
+        z-index: 60;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--md-warning-container, #FFE8C4);
+        color: var(--md-on-surface, #1A1C24);
+        border: 1px solid var(--md-outline-variant, #E0E3EE);
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      }
+      @media (min-width: 1024px) {
+        .nb-pwa-offline-pill {
+          bottom: 16px;
+          right: 20px;
+        }
+      }
+      .nb-pwa-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--md-warning, #A36100);
+      }
+      .nb-pwa-install-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 12px;
+        margin-top: 8px;
+        border-radius: var(--nb-radius-md, 14px);
+        background: var(--md-primary-container, #DFE3FF);
+        color: var(--md-on-primary-container, #14225C);
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+      }
+      .nb-pwa-install-btn:hover {
+        filter: brightness(0.97);
+      }
+      .nb-pwa-header-install-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: var(--nb-radius-sm, 8px);
+        background: var(--md-primary-container, #DFE3FF);
+        color: var(--md-on-primary-container, #14225C);
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .nb-pwa-cache-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: var(--nb-radius-md, 14px);
+        background: transparent;
+        color: var(--md-on-surface, #1A1C24);
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+      }
+      .nb-pwa-cache-btn:hover {
+        background: var(--md-surface-container, #ECEEF7);
+      }
+      .nb-pwa-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .nb-pwa-modal-card {
+        width: 100%;
+        max-width: 460px;
+        padding: 22px;
+        border-radius: var(--nb-radius-xl, 26px);
+        background: var(--md-surface, #FFFFFF);
+        color: var(--md-on-surface, #1A1C24);
+        border: 1px solid var(--md-outline-variant, #E0E3EE);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      }
+      @media print {
+        .nb-pwa-offline-pill,
+        .nb-pwa-install-btn,
+        .nb-pwa-header-install-btn,
+        .nb-pwa-cache-btn,
+        .nb-pwa-modal-backdrop {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="nb-launcher-screen">
+      <div class="nb-l-card">
+        <div class="nb-l-header">
+          <img src="./icon.svg" alt="NOTEBASE アイコン" />
+          <div>
+            <h1 class="nb-l-title">NOTEBASE</h1>
+            <p class="nb-l-sub">軽量PWAランチャー（オフライン対応）</p>
+          </div>
+        </div>
+        <div id="nb-launcher-body">
+          <div class="nb-l-status">
+            <span class="nb-l-spinner" aria-hidden="true"></span>
+            <span>端末内のアプリキャッシュを確認しています…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // =====================================================================
+        // 【任意設定】GitHub に置いた onlyhtml/index.html の Raw URL を直接指定する場合
+        // 例: 'https://raw.githubusercontent.com/<USER>/<REPO>/main/onlyhtml/index.html'
+        // 空欄 ('') のままでも、初回起動時の画面からURLを入力して端末に保存できます。
+        // =====================================================================
+        var DEFAULT_RAW_URL = '';
+
+        var RUNTIME_DB_NAME = 'notebase_pwa_runtime';
+        var RUNTIME_STORE = 'bundles';
+        var BUNDLE_KEY = 'active_app_bundle';
+
+        var baseManifest = {
+          id: './',
+          name: 'NOTEBASE',
+          short_name: 'NOTEBASE',
+          description: '書く、整理する、つなげる。完全ローカル完結型・Material Design 3採用の高機能ビジュアルノートアプリ。',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'any',
+          lang: 'ja',
+          dir: 'ltr',
+          theme_color: '#5267B8',
+          background_color: '#F8F9FF',
+          icons: [{ src: './icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+        };
+
+        var cachedMeta = null;
+        var deferredPrompt = null;
+        var isStandalone =
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+        var isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+
+        // 1. MathLive static font flags (before module boots)
+        if (window.customElements && typeof window.customElements.whenDefined === 'function') {
+          window.customElements.whenDefined('math-field').then(function (M) {
+            try {
+              M.fontsDirectory = null;
+              M.soundsDirectory = null;
+            } catch (_) {}
+          }).catch(function () {});
+        }
+
+        // 2. Render PNG apple-touch-icon & fallback Blob icons from ./icon.svg
+        var png192 = null;
+        var png512 = null;
+        try {
+          var iconImg = new Image();
+          iconImg.onload = function () {
+            try {
+              function toPng(size) {
+                var c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                var ctx = c.getContext('2d');
+                if (!ctx) return null;
+                ctx.drawImage(iconImg, 0, 0, size, size);
+                return c.toDataURL('image/png');
+              }
+              var png180 = toPng(180);
+              png192 = toPng(192);
+              png512 = toPng(512);
+              var appleLink = document.getElementById('nb-apple-touch-icon');
+              if (appleLink && png180) appleLink.setAttribute('href', png180);
+            } catch (_) {}
+          };
+          iconImg.src = './icon.svg';
+        } catch (_) {}
+
+        // 3. InfinityFree /aes.js bypass for manifest.json & safe Service Worker registration
+        if (location.protocol === 'https:' || location.protocol === 'http:') {
+          fetch('./manifest.json', { credentials: 'same-origin' })
+            .then(function (res) {
+              var ct = (res.headers.get('content-type') || '').toLowerCase();
+              if (!res.ok || ct.indexOf('text/html') !== -1) throw new Error('blocked');
+              return res.json();
+            })
+            .catch(function () {
+              try {
+                var data = Object.assign({}, baseManifest, {
+                  id: new URL('./', location.href).href,
+                  start_url: new URL('./index.html', location.href).href,
+                  scope: new URL('./', location.href).href,
+                  icons: png192 && png512
+                    ? [
+                        { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' }
+                      ]
+                    : [{ src: new URL('./icon.svg', location.href).href, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+                });
+                var blobUrl = URL.createObjectURL(
+                  new Blob([JSON.stringify(data)], { type: 'application/manifest+json' })
+                );
+                var oldLink = document.getElementById('nb-manifest-link');
+                if (oldLink && oldLink.parentNode) oldLink.parentNode.removeChild(oldLink);
+                var link = document.createElement('link');
+                link.id = 'nb-manifest-link';
+                link.rel = 'manifest';
+                link.href = blobUrl;
+                document.head.appendChild(link);
+              } catch (_) {}
+            });
+        }
+
+        if (
+          'serviceWorker' in navigator &&
+          navigator.onLine !== false &&
+          (location.protocol === 'https:' ||
+            location.hostname === 'localhost' ||
+            location.hostname === '127.0.0.1')
+        ) {
+          window.addEventListener('load', function () {
+            if (navigator.onLine === false) return;
+            fetch('./sw.js', { credentials: 'same-origin' })
+              .then(function (res) {
+                var ct = (res.headers.get('content-type') || '').toLowerCase();
+                if (res.ok && ct.indexOf('javascript') !== -1) {
+                  return navigator.serviceWorker.register('./sw.js', { scope: './' });
+                }
+              })
+              .catch(function () {});
+          });
+        }
+
+        // 4. Sync <meta name="theme-color">
+        function syncThemeColor() {
+          var meta = document.getElementById('nb-pwa-theme-color');
+          if (!meta) return;
+          meta.setAttribute(
+            'content',
+            document.documentElement.classList.contains('dark') ? '#0F1219' : '#5267B8'
+          );
+        }
+        new MutationObserver(syncThemeColor).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+        syncThemeColor();
+
+        // 5. Offline status badge
+        var offlineEl = null;
+        function updateOfflineUI() {
+          var isOnline = navigator.onLine !== false;
+          if (isOnline) {
+            if (offlineEl && offlineEl.parentNode) {
+              offlineEl.parentNode.removeChild(offlineEl);
+              offlineEl = null;
+            }
+            return;
+          }
+          if (!offlineEl) {
+            offlineEl = document.createElement('div');
+            offlineEl.className = 'nb-pwa-offline-pill';
+            offlineEl.setAttribute('role', 'status');
+            offlineEl.innerHTML =
+              '<span class="nb-pwa-dot" aria-hidden="true"></span><span>オフラインモード — ローカルデータで動作中</span>';
+            document.body.appendChild(offlineEl);
+          }
+        }
+        window.addEventListener('online', updateOfflineUI);
+        window.addEventListener('offline', updateOfflineUI);
+        updateOfflineUI();
+
+        // 6. Runtime IndexedDB helpers
+        function openRuntimeDb() {
+          return new Promise(function (resolve, reject) {
+            var req = indexedDB.open(RUNTIME_DB_NAME, 1);
+            req.onupgradeneeded = function () {
+              var db = req.result;
+              if (!db.objectStoreNames.contains(RUNTIME_STORE)) {
+                db.createObjectStore(RUNTIME_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+          });
+        }
+
+        function readBundle() {
+          return openRuntimeDb().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx = db.transaction(RUNTIME_STORE, 'readonly');
+              var req = tx.objectStore(RUNTIME_STORE).get(BUNDLE_KEY);
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { reject(req.error); };
+            });
+          });
+        }
+
+        function writeBundle(record) {
+          return openRuntimeDb().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx = db.transaction(RUNTIME_STORE, 'readwrite');
+              tx.objectStore(RUNTIME_STORE).put(record);
+              tx.oncomplete = function () { resolve(record); };
+              tx.onerror = function () { reject(tx.error || new Error('IndexedDB write failed')); };
+            });
+          });
+        }
+
+        function deleteBundle() {
+          return openRuntimeDb().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx = db.transaction(RUNTIME_STORE, 'readwrite');
+              tx.objectStore(RUNTIME_STORE).delete(BUNDLE_KEY);
+              tx.oncomplete = function () { resolve(); };
+              tx.onerror = function () { reject(tx.error); };
+            });
+          });
+        }
+
+        // Convert github.com/user/repo/blob/branch/path -> raw.githubusercontent.com/user/repo/branch/path
+        function normalizeGitHubRawUrl(input) {
+          var raw = (input || '').trim();
+          if (!raw) return '';
+          try {
+            var u = new URL(raw, location.href);
+            if (u.hostname === 'github.com') {
+              var m = u.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+              if (m) {
+                return 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/' + m[3];
+              }
+            }
+            return u.href;
+          } catch (_) {
+            return raw;
+          }
+        }
+
+        function validateFetchedHtml(htmlText) {
+          if (!htmlText || htmlText.length < 10000) {
+            throw new Error('取得したファイルが小さすぎるか空です。onlyhtml/index.html の Raw URL か確認してください。');
+          }
+          var parsed = new DOMParser().parseFromString(htmlText, 'text/html');
+          var rootEl = parsed.getElementById('root');
+          var modules = parsed.querySelectorAll('script[type="module"]');
+          if (!rootEl || modules.length === 0) {
+            throw new Error('NOTEBASE のHTML形式と一致しません（GitHub の Raw URL ではなく通常ページを取得した可能性があります）。');
+          }
+          return parsed;
+        }
+
+        function fetchAndSaveFromUrl(inputUrl) {
+          var url = normalizeGitHubRawUrl(inputUrl);
+          if (!url) return Promise.reject(new Error('URLを入力してください。'));
+          return fetch(url, { cache: 'no-store' })
+            .then(function (res) {
+              if (!res.ok) {
+                throw new Error('取得に失敗しました（HTTP ' + res.status + '）。URLが公開リポジトリの正しいファイルか確認してください。');
+              }
+              return res.text();
+            })
+            .then(function (htmlText) {
+              validateFetchedHtml(htmlText);
+              var record = {
+                id: BUNDLE_KEY,
+                rawUrl: url,
+                html: htmlText,
+                updatedAt: Date.now(),
+                sizeBytes: htmlText.length,
+              };
+              return writeBundle(record);
+            });
+        }
+
+        // 7. Boot cached NOTEBASE HTML safely inside current origin without wiping window listeners
+        function bootCachedApp(record) {
+          cachedMeta = {
+            rawUrl: record.rawUrl,
+            updatedAt: record.updatedAt,
+            sizeBytes: record.sizeBytes,
+          };
+
+          var parsed = new DOMParser().parseFromString(record.html, 'text/html');
+          var styles = parsed.querySelectorAll('style');
+          styles.forEach(function (st) {
+            var styleEl = document.createElement('style');
+            styleEl.setAttribute('data-nb-app-style', '1');
+            styleEl.textContent = st.textContent || '';
+            document.head.appendChild(styleEl);
+          });
+
+          var launcher = document.getElementById('nb-launcher-screen');
+          if (launcher && launcher.parentNode) launcher.parentNode.removeChild(launcher);
+
+          if (!document.getElementById('root')) {
+            var rootDiv = document.createElement('div');
+            rootDiv.id = 'root';
+            document.body.insertBefore(rootDiv, document.body.firstChild);
+          }
+
+          var scripts = parsed.querySelectorAll('script');
+          scripts.forEach(function (sc) {
+            var type = (sc.getAttribute('type') || '').toLowerCase();
+            if (type === 'module') {
+              var code = sc.textContent || '';
+              if (!code.trim()) return;
+              var modBlob = new Blob([code], { type: 'application/javascript' });
+              var modUrl = URL.createObjectURL(modBlob);
+              var modEl = document.createElement('script');
+              modEl.type = 'module';
+              modEl.src = modUrl;
+              document.body.appendChild(modEl);
+            }
+          });
+
+          startRuntimePwaObserver();
+        }
+
+        // 8. Launcher Setup & Error UI
+        function renderSetupUI(prefillUrl, errorMsg) {
+          var body = document.getElementById('nb-launcher-body');
+          if (!body) return;
+          body.innerHTML =
+            '<p class="nb-l-desc">' +
+            'GitHub にアップロードした <strong>onlyhtml/index.html</strong> の URL を入力すると、初回のみ端末の IndexedDB にアプリ全体を保存します。保存後は通信量を使わず、オフラインでも起動・編集できます。' +
+            '</p>' +
+            '<label for="nb-raw-url-input" class="nb-l-label">GitHub Raw URL（または GitHub ページ URL）</label>' +
+            '<input id="nb-raw-url-input" type="url" class="nb-l-input" placeholder="https://raw.githubusercontent.com/ユーザー名/リポジトリ名/main/onlyhtml/index.html" />' +
+            '<p class="nb-l-hint">※ 通常の <code>github.com/.../blob/...</code> URL を貼り付けても自動で Raw URL に変換されます。</p>' +
+            '<div class="nb-l-actions">' +
+            '  <button type="button" id="nb-fetch-btn" class="nb-l-btn-primary">取得して端末に保存・起動</button>' +
+            '  <button type="button" id="nb-local-file-btn" class="nb-l-btn-tonal">HTMLファイルから読込</button>' +
+            '</div>' +
+            '<input id="nb-local-file-input" type="file" accept=".html,text/html" style="display:none" />' +
+            '<div id="nb-launcher-feedback"></div>';
+
+          var input = document.getElementById('nb-raw-url-input');
+          var fetchBtn = document.getElementById('nb-fetch-btn');
+          var fileBtn = document.getElementById('nb-local-file-btn');
+          var fileInput = document.getElementById('nb-local-file-input');
+          var feedback = document.getElementById('nb-launcher-feedback');
+
+          if (prefillUrl) input.value = prefillUrl;
+          if (errorMsg) {
+            feedback.innerHTML = '<div class="nb-l-error"></div>';
+            feedback.firstChild.textContent = errorMsg;
+          }
+
+          fetchBtn.addEventListener('click', function () {
+            var val = input.value.trim();
+            if (!val) {
+              feedback.innerHTML = '<div class="nb-l-error">GitHub Raw URL を入力してください。</div>';
+              return;
+            }
+            fetchBtn.disabled = true;
+            fetchBtn.textContent = '取得して保存中…';
+            feedback.innerHTML =
+              '<div class="nb-l-status" style="margin-top:12px"><span class="nb-l-spinner" aria-hidden="true"></span><span>GitHub から NOTEBASE 本体をダウンロードしています…</span></div>';
+            fetchAndSaveFromUrl(val)
+              .then(bootCachedApp)
+              .catch(function (err) {
+                fetchBtn.disabled = false;
+                fetchBtn.textContent = '取得して端末に保存・起動';
+                feedback.innerHTML = '<div class="nb-l-error"></div>';
+                feedback.firstChild.textContent = err && err.message ? err.message : '取得に失敗しました。';
+              });
+          });
+
+          fileBtn.addEventListener('click', function () {
+            fileInput.click();
+          });
+
+          fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            file.text().then(function (txt) {
+              validateFetchedHtml(txt);
+              return writeBundle({
+                id: BUNDLE_KEY,
+                rawUrl: prefillUrl || '',
+                html: txt,
+                updatedAt: Date.now(),
+                sizeBytes: txt.length,
+              });
+            }).then(bootCachedApp).catch(function (err) {
+              feedback.innerHTML = '<div class="nb-l-error"></div>';
+              feedback.firstChild.textContent = err && err.message ? err.message : 'HTMLの読み込みに失敗しました。';
+            });
+          });
+        }
+
+        // 9. Runtime In-App Install UI + App Cache Update Dialog inside mounted NOTEBASE
+        function showIOSDialog() {
+          if (document.getElementById('nb-pwa-modal')) return;
+          var backdrop = document.createElement('div');
+          backdrop.id = 'nb-pwa-modal';
+          backdrop.className = 'nb-pwa-modal-backdrop';
+          backdrop.innerHTML =
+            '<div class="nb-pwa-modal-card" role="dialog" aria-modal="true">' +
+            '<h3 style="margin:0 0 8px;font-size:16px;font-weight:700;">ホーム画面に追加（iPhone / iPad）</h3>' +
+            '<p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--md-on-surface-variant);">' +
+            '1. Safariのツールバーにある「<strong>共有</strong>」ボタンをタップします。<br />' +
+            '2. 下にスクロールして「<strong>ホーム画面に追加</strong>」を選択してください。' +
+            '</p>' +
+            '<button type="button" id="nb-pwa-modal-close" style="width:100%;padding:9px 14px;border-radius:12px;border:none;background:var(--md-primary);color:var(--md-on-primary);font-size:13px;font-weight:600;cursor:pointer;">閉じる</button>' +
+            '</div>';
+          backdrop.addEventListener('click', function (ev) {
+            if (ev.target === backdrop || (ev.target && ev.target.id === 'nb-pwa-modal-close')) backdrop.remove();
+          });
+          document.body.appendChild(backdrop);
+        }
+
+        function showAppManagerDialog() {
+          if (document.getElementById('nb-pwa-modal')) return;
+          var backdrop = document.createElement('div');
+          backdrop.id = 'nb-pwa-modal';
+          backdrop.className = 'nb-pwa-modal-backdrop';
+          var sizeMb = cachedMeta ? (cachedMeta.sizeBytes / 1024 / 1024).toFixed(2) + ' MB' : '不明';
+          var updatedText = cachedMeta && cachedMeta.updatedAt
+            ? new Date(cachedMeta.updatedAt).toLocaleString('ja-JP')
+            : '未保存';
+
+          backdrop.innerHTML =
+            '<div class="nb-pwa-modal-card" role="dialog" aria-modal="true">' +
+            '<h3 style="margin:0 0 6px;font-size:16px;font-weight:700;">アプリ更新・取得先（GitHub Raw）</h3>' +
+            '<p style="margin:0 0 12px;font-size:12px;color:var(--md-on-surface-variant);">端末保存サイズ: ' + sizeMb + ' / 最終取得: ' + updatedText + '</p>' +
+            '<label for="nb-mgr-url" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">GitHub Raw URL</label>' +
+            '<input id="nb-mgr-url" type="url" class="nb-l-input" style="margin-bottom:10px" />' +
+            '<div id="nb-mgr-msg" style="font-size:12px;margin-bottom:10px;color:var(--md-on-surface-variant);"></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+            '  <button type="button" id="nb-mgr-update" style="flex:1;padding:9px 12px;border-radius:12px;border:none;background:var(--md-primary);color:var(--md-on-primary);font-size:13px;font-weight:600;cursor:pointer;">最新版を取得して更新</button>' +
+            '  <button type="button" id="nb-mgr-clear" style="padding:9px 12px;border-radius:12px;border:1px solid var(--md-outline-variant);background:transparent;color:var(--md-error);font-size:12px;font-weight:600;cursor:pointer;">キャッシュ削除</button>' +
+            '  <button type="button" id="nb-pwa-modal-close" style="padding:9px 12px;border-radius:12px;border:1px solid var(--md-outline-variant);background:transparent;color:var(--md-on-surface);font-size:12px;cursor:pointer;">閉じる</button>' +
+            '</div>' +
+            '</div>';
+
+          document.body.appendChild(backdrop);
+          var urlInput = document.getElementById('nb-mgr-url');
+          var msgEl = document.getElementById('nb-mgr-msg');
+          urlInput.value = (cachedMeta && cachedMeta.rawUrl) || DEFAULT_RAW_URL || '';
+
+          backdrop.addEventListener('click', function (ev) {
+            if (ev.target === backdrop || (ev.target && ev.target.id === 'nb-pwa-modal-close')) backdrop.remove();
+          });
+
+          document.getElementById('nb-mgr-update').addEventListener('click', function () {
+            var nextUrl = urlInput.value.trim();
+            if (!nextUrl) {
+              msgEl.textContent = 'URLを入力してください。';
+              return;
+            }
+            msgEl.textContent = 'GitHub から最新版を取得しています…';
+            fetchAndSaveFromUrl(nextUrl)
+              .then(function () {
+                location.reload();
+              })
+              .catch(function (err) {
+                msgEl.textContent = err && err.message ? err.message : '更新に失敗しました。';
+              });
+          });
+
+          document.getElementById('nb-mgr-clear').addEventListener('click', function () {
+            deleteBundle().then(function () {
+              location.reload();
+            });
+          });
+        }
+
+        function triggerInstall() {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') {
+                isStandalone = true;
+                deferredPrompt = null;
+                document.querySelectorAll('[data-nb-pwa-install]').forEach(function (el) { el.remove(); });
+              }
+            }).catch(function () {});
+          } else if (isIOS) {
+            showIOSDialog();
+          }
+        }
+
+        function mountRuntimeControls() {
+          var installSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+          var refreshSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+
+          // Sidebar App Cache / GitHub Raw update button
+          document.querySelectorAll('nav[aria-label="メインナビゲーション"]').forEach(function (nav) {
+            if (!nav.querySelector('[data-nb-pwa-cache-btn]')) {
+              var utilGroup = nav.lastElementChild;
+              if (utilGroup) {
+                var cbtn = document.createElement('button');
+                cbtn.type = 'button';
+                cbtn.className = 'nb-pwa-cache-btn';
+                cbtn.setAttribute('data-nb-pwa-cache-btn', '1');
+                cbtn.innerHTML = refreshSvg + '<span>アプリ更新・取得先</span>';
+                cbtn.addEventListener('click', showAppManagerDialog);
+                if (utilGroup.lastElementChild) {
+                  utilGroup.insertBefore(cbtn, utilGroup.lastElementChild);
+                } else {
+                  utilGroup.appendChild(cbtn);
+                }
+              }
+            }
+
+            if (!isStandalone && (deferredPrompt || isIOS)) {
+              var ctaWrapper = nav.previousElementSibling;
+              var host = ctaWrapper || nav;
+              if (!host.querySelector('[data-nb-pwa-install="sidebar"]')) {
+                var label = isIOS && !deferredPrompt ? 'ホーム画面に追加' : 'アプリとしてインストール';
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nb-pwa-install-btn';
+                btn.setAttribute('data-nb-pwa-install', 'sidebar');
+                btn.innerHTML = installSvg + '<span>' + label + '</span>';
+                btn.addEventListener('click', triggerInstall);
+                if (ctaWrapper) ctaWrapper.appendChild(btn);
+                else nav.insertBefore(btn, nav.firstChild);
+              }
+            }
+          });
+
+          if (!isStandalone && (deferredPrompt || isIOS)) {
+            document.querySelectorAll('div.lg\\:hidden.h-12').forEach(function (hdr) {
+              if (hdr.querySelector('[data-nb-pwa-install="mobile"]')) return;
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'nb-pwa-header-install-btn';
+              btn.setAttribute('data-nb-pwa-install', 'mobile');
+              btn.innerHTML = installSvg + '<span>インストール</span>';
+              btn.addEventListener('click', triggerInstall);
+              hdr.appendChild(btn);
+            });
+          }
+        }
+
+        var runtimeObserverStarted = false;
+        function startRuntimePwaObserver() {
+          if (runtimeObserverStarted) return;
+          runtimeObserverStarted = true;
+          new MutationObserver(mountRuntimeControls).observe(document.body, {
+            childList: true,
+            subtree: true,
+          });
+          mountRuntimeControls();
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          mountRuntimeControls();
+        });
+
+        window.addEventListener('appinstalled', function () {
+          isStandalone = true;
+          deferredPrompt = null;
+          document.querySelectorAll('[data-nb-pwa-install]').forEach(function (el) { el.remove(); });
+        });
+
+        // 10. Startup sequence: Offline-first IndexedDB boot -> GitHub Raw auto/setup fetch
+        var params = new URLSearchParams(location.search);
+        var queryRaw = params.get('raw') || '';
+        var configuredUrl = normalizeGitHubRawUrl(queryRaw || DEFAULT_RAW_URL);
+
+        readBundle()
+          .then(function (cached) {
+            if (cached && cached.html && (!queryRaw || normalizeGitHubRawUrl(queryRaw) === cached.rawUrl)) {
+              bootCachedApp(cached);
+              return;
+            }
+            if (configuredUrl) {
+              var body = document.getElementById('nb-launcher-body');
+              if (body) {
+                body.innerHTML =
+                  '<div class="nb-l-status"><span class="nb-l-spinner" aria-hidden="true"></span><span>初回セットアップ中：GitHub から NOTEBASE 本体を保存しています…</span></div>';
+              }
+              return fetchAndSaveFromUrl(configuredUrl)
+                .then(bootCachedApp)
+                .catch(function (err) {
+                  if (cached && cached.html) {
+                    bootCachedApp(cached);
+                  } else {
+                    renderSetupUI(configuredUrl, err && err.message ? err.message : '取得に失敗しました。');
+                  }
+                });
+            }
+            renderSetupUI('', '');
+          })
+          .catch(function (err) {
+            renderSetupUI(configuredUrl, 'IndexedDB を利用できません: ' + (err && err.message ? err.message : ''));
+          });
+      })();
+    </script>
+  </body>
+</html>

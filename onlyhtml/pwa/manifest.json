@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "NOTEBASE",
+  "short_name": "NOTEBASE",
+  "description": "書く、整理する、つなげる。完全ローカル完結型・Material Design 3採用の高機能ビジュアルノートアプリ。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ja",
+  "dir": "ltr",
+  "theme_color": "#5267B8",
+  "background_color": "#F8F9FF",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
